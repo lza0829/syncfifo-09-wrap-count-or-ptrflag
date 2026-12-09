@@ -69,6 +69,11 @@ def api_flags():
     return ui_only(suite.flags_view())
 
 
+@app.post("/api/boundary")
+def api_boundary():
+    return ui_only(suite.run_boundary())
+
+
 @app.get("/api/levels")
 def api_levels():
     return ui_only(suite.level_view())

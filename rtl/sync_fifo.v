@@ -1,12 +1,20 @@
 // Top-level synchronous queue: storage + pointers + occupancy lamps.
+//
+// FULL_POLICY selects the authority that rules the depth boundary:
+//   0 = count-top   (water level hits the top => refuse the extra write)
+//   1 = wrap-pointer (wrapped pointer compare rules => boundary extra write
+//                     is admitted and disturbs the wrap state)
+// full/empty and write admission come from the same unit, so the lamp and
+// the scoreboard always tell the same boundary story.
 `include "fifo_params.vh"
 
 module sync_fifo #(
-    parameter integer DATA_W   = `FIFO_DATA_W,
-    parameter integer DEPTH    = `FIFO_DEPTH,
-    parameter integer ADDR_W   = `FIFO_ADDR_W,
-    parameter integer AF_LEVEL = `FIFO_AF_LEVEL,
-    parameter integer AE_LEVEL = `FIFO_AE_LEVEL
+    parameter integer DATA_W      = `FIFO_DATA_W,
+    parameter integer DEPTH       = `FIFO_DEPTH,
+    parameter integer ADDR_W      = `FIFO_ADDR_W,
+    parameter integer AF_LEVEL    = `FIFO_AF_LEVEL,
+    parameter integer AE_LEVEL    = `FIFO_AE_LEVEL,
+    parameter integer FULL_POLICY = `FIFO_FULL_POLICY
 ) (
     input  wire                 clk,
     input  wire                 rst_n,
@@ -20,8 +28,8 @@ module sync_fifo #(
     output wire                 almost_empty,
     output wire [ADDR_W:0]      level
 );
-    wire [ADDR_W-1:0] wptr;
-    wire [ADDR_W-1:0] rptr;
+    wire [ADDR_W:0]   wptr;
+    wire [ADDR_W:0]   rptr;
     wire              we;
     wire              ptr_full;
     wire              ptr_empty;
@@ -29,8 +37,9 @@ module sync_fifo #(
     assign we = wr_en & ~ptr_full;
 
     fifo_ptr #(
-        .DEPTH(DEPTH),
-        .ADDR_W(ADDR_W)
+        .DEPTH      (DEPTH),
+        .ADDR_W     (ADDR_W),
+        .FULL_POLICY(FULL_POLICY)
     ) u_ptr (
         .clk   (clk),
         .rst_n (rst_n),
@@ -50,11 +59,14 @@ module sync_fifo #(
     ) u_mem (
         .clk   (clk),
         .we    (we),
-        .waddr (wptr),
+        .waddr (wptr[ADDR_W-1:0]),
         .wdata (wr_data),
-        .raddr (rptr),
+        .raddr (rptr[ADDR_W-1:0]),
         .rdata (rd_data)
     );
+
+    assign full  = ptr_full;
+    assign empty = ptr_empty;
 
     fifo_flags #(
         .ADDR_W  (ADDR_W),
@@ -63,8 +75,6 @@ module sync_fifo #(
         .AE_LEVEL(AE_LEVEL)
     ) u_flags (
         .level        (level),
-        .full         (full),
-        .empty        (empty),
         .almost_full  (almost_full),
         .almost_empty (almost_empty)
     );

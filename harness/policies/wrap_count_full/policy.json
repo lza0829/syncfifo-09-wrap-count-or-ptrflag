@@ -1,0 +1,13 @@
+{
+  "id": "wrap_count_full",
+  "policy": 0,
+  "label": "计数到顶档",
+  "authority": "count-top",
+  "rule": "水位到顶就拒：计数已到深度则额外写不得进队",
+  "verdict": "REFUSE",
+  "admit": 0,
+  "level_at_boundary": 16,
+  "full_at_boundary": 1,
+  "pop_data": "21",
+  "same_fixture": "灌满后再多写一记"
+}

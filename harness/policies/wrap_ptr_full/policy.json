@@ -1,0 +1,13 @@
+{
+  "id": "wrap_ptr_full",
+  "policy": 1,
+  "label": "绕回判据档",
+  "authority": "wrap-pointer",
+  "rule": "绕回满判据说了算：边界拍额外字节进不进队不得只由计数是否到深度单独拍板",
+  "verdict": "SWALLOW",
+  "admit": 1,
+  "level_at_boundary": 17,
+  "full_at_boundary": 0,
+  "pop_data": "e7",
+  "same_fixture": "灌满后再多写一记"
+}

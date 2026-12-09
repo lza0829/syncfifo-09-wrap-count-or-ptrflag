@@ -16,6 +16,7 @@ const NAV = [
   ["/wave", "波形节选"],
   ["/scoreboard", "读写对拍"],
   ["/flags", "满空灯位"],
+  ["/boundary", "边界多写"],
   ["/levels", "水位刻度"],
   ["/synth", "综合体检"],
   ["/suite", "合取总评"],
@@ -127,6 +128,24 @@ function FlagsPage() {
   return <Board title="满空灯位" data={data} err={err} busy={busy} onRefresh={load} />;
 }
 
+function BoundaryPage() {
+  const { data, err, busy, load } = useUi("/api/boundary", [], "POST");
+  return (
+    <Board
+      title="边界多写"
+      data={data}
+      err={err}
+      busy={busy}
+      onRefresh={load}
+      extra={
+        <button type="button" disabled={busy} onClick={load}>
+          跑边界
+        </button>
+      }
+    />
+  );
+}
+
 function LevelsPage() {
   const { data, err, busy, load } = useUi("/api/levels");
   return <Board title="水位刻度" data={data} err={err} busy={busy} onRefresh={load} />;
@@ -208,6 +227,7 @@ export default function App() {
         <Route path="/wave" element={<WavePage />} />
         <Route path="/scoreboard" element={<ScorePage />} />
         <Route path="/flags" element={<FlagsPage />} />
+        <Route path="/boundary" element={<BoundaryPage />} />
         <Route path="/levels" element={<LevelsPage />} />
         <Route path="/synth" element={<SynthPage />} />
         <Route path="/suite" element={<SuitePage />} />
